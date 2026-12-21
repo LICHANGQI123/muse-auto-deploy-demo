@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Minimal Markdown -> HTML builder (stdlib only).
 
-Supports: # / ## headings, - lists, **bold**, paragraphs.
-Enough to practice a build step in GitHub Actions without dependencies.
+Supports: # / ## / ### headings, - lists, > quotes, --- rules,
+**bold**, `code`, paragraphs. Enough for a product showcase page
+built in GitHub Actions without dependencies.
 """
 import html
 import pathlib
@@ -18,15 +19,32 @@ TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AI 长篇小说工作流：事实库 + 最小必要简报 + 写完核查，写到几百章设定不崩。基础版 ¥19.9，完整版 ¥39.9。">
 <title>{title}</title>
 <style>
+  * {{ box-sizing: border-box; }}
   body {{ font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-         margin: 0; min-height: 100vh; display: grid; place-items: center;
-         background: #101418; color: #e8edf2; }}
-  main {{ max-width: 560px; padding: 32px 24px; }}
-  h1 {{ font-size: 28px; }}
-  p, li {{ line-height: 1.7; color: #c4ced8; }}
+         margin: 0; background: #0d1117; color: #e8edf2; }}
+  main {{ max-width: 760px; margin: 0 auto; padding: 56px 24px 72px; }}
+  h1 {{ font-size: 40px; line-height: 1.25; margin: 0 0 8px;
+        background: linear-gradient(90deg, #ffb454, #ff6b6b);
+        -webkit-background-clip: text; background-clip: text; color: transparent; }}
+  h2 {{ font-size: 24px; margin: 44px 0 14px; padding-left: 12px;
+        border-left: 4px solid #ffb454; }}
+  h2:first-of-type {{ border-left: none; padding-left: 0; margin-top: 4px;
+        font-size: 28px; color: #ffd9a0; }}
+  h3 {{ font-size: 18px; margin: 26px 0 8px; color: #ffd9a0; }}
+  p, li {{ line-height: 1.8; color: #c4ced8; font-size: 16px; }}
+  ul {{ padding: 0; list-style: none; }}
+  li {{ background: #161c24; border: 1px solid #232d38; border-radius: 10px;
+        padding: 12px 16px; margin: 10px 0; }}
+  strong {{ color: #ffb454; }}
+  blockquote {{ margin: 22px 0; padding: 14px 18px; background: #1a1409;
+        border-left: 4px solid #ff6b6b; border-radius: 0 10px 10px 0; }}
+  blockquote p {{ margin: 0; color: #ffd9a0; font-weight: 600; }}
+  hr {{ border: none; border-top: 1px solid #232d38; margin: 44px 0 18px; }}
   code {{ background: #1c242d; padding: 1px 6px; border-radius: 4px; }}
+  a {{ color: #ffb454; }}
 </style>
 </head>
 <body>
@@ -60,9 +78,18 @@ def convert(md: str) -> tuple[str, str]:
         if not line:
             flush_list()
             continue
-        if line.startswith("## "):
+        if line == "---":
+            flush_list()
+            blocks.append("<hr>")
+        elif line.startswith("### "):
+            flush_list()
+            blocks.append(f"<h3>{inline(line[4:])}</h3>")
+        elif line.startswith("## "):
             flush_list()
             blocks.append(f"<h2>{inline(line[3:])}</h2>")
+        elif line.startswith("> "):
+            flush_list()
+            blocks.append(f"<blockquote><p>{inline(line[2:])}</p></blockquote>")
         elif line.startswith("# "):
             flush_list()
             title = line[2:].strip()
