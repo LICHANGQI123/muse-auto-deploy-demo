@@ -3,6 +3,9 @@ name: Deploy static site to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    # Daily auto-run: 00:00 UTC = 08:00 Beijing time
+    - cron: "0 0 * * *"
   workflow_dispatch:
 
 permissions:

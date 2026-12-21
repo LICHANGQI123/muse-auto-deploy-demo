@@ -19,7 +19,7 @@ TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="AI 长篇小说工作流：事实库 + 最小必要简报 + 写完核查，写到几百章设定不崩。基础版 ¥19.9，完整版 ¥39.9。">
+<meta name="description" content="自动部署练习站：推送自动构建发布，每天定时自动运行更新。">
 <title>{title}</title>
 <style>
   * {{ box-sizing: border-box; }}
@@ -104,7 +104,12 @@ def convert(md: str) -> tuple[str, str]:
 
 
 def main() -> None:
+    import datetime
+
     title, body = convert(SRC.read_text(encoding="utf-8"))
+    beijing = datetime.timezone(datetime.timedelta(hours=8))
+    built_at = datetime.datetime.now(beijing).strftime("%Y-%m-%d %H:%M:%S")
+    body += f"\n<hr>\n<p>本次构建时间（北京时间）：<strong>{built_at}</strong>，由 GitHub Actions 自动生成。</p>"
     OUT_DIR.mkdir(exist_ok=True)
     OUT.write_text(TEMPLATE.format(title=html.escape(title), body=body), encoding="utf-8")
     not_found = OUT_DIR / "404.html"
